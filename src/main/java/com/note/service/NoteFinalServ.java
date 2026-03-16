@@ -36,31 +36,22 @@ public class NoteFinalServ {
         List<Note> notes = noteServ.getNotesByCandidatIdAndMatiereId(candidatId, matiereId);
         double sumDiff = noteServ.getSumDiffsNotes(notes);
 
-        //Nouvelle logique : trouver le parametre dont le seuil est le plus proche de sumDiff
-        Parametre closestParametre = null;
-        double minDistance = Double.MAX_VALUE;
-
+        // Ancienne logique : utiliser les operateurs (>, >=, <, <=)
         for (Parametre parametre : parametres) {
-            //Calculer la distance entre sumDiff et le seuil
-            double distance = Math.abs(sumDiff - parametre.getSeuilSumDiff());
+            String operateur = parametre.getOperateur().getOperateur();
+            double seuil = parametre.getSeuilSumDiff();
             
-            //Si la distance est plus petite, on prend ce parametre
-            if (distance < minDistance) {
-                minDistance = distance;
-                closestParametre = parametre;
+            boolean matches = false;
+            switch (operateur) {
+                case ">": matches = sumDiff > seuil; break;
+                case ">=": matches = sumDiff >= seuil; break;
+                case "<": matches = sumDiff < seuil; break;
+                case "<=": matches = sumDiff <= seuil; break;
             }
-            //Si la distance est la meme, on prend celui avec la plus petite resolution
-            else if (distance == minDistance) {
-                //Comparer les resolutions (prendre le plus petit)
-                if (closestParametre != null && parametre.getResolution().getId() < closestParametre.getResolution().getId()) {
-                    closestParametre = parametre;
-                }
+            
+            if (matches) {
+                return getNoteByResolution(parametre.getResolution(), notes);
             }
-        }
-
-        //Si on a trouve un parametre closest, utiliser sa resolution
-        if (closestParametre != null) {
-            return getNoteByResolution(closestParametre.getResolution(), notes);
         }
         return 0;
     }
@@ -99,6 +90,52 @@ public class NoteFinalServ {
         return sortedNotes.get(0).getNote();
     }
 
-
     
+    ////// CRUD
+
+    public List<NoteFinal> findAll() {
+        return noteFinalRepo.findAll();
+    }
+
+    public NoteFinal save(NoteFinal noteFinal) {
+        return noteFinalRepo.save(noteFinal);
+    }
+
+    public Optional<NoteFinal> findById(Long id) {
+        return noteFinalRepo.findById(id);
+    }
+
+    public NoteFinal update(Long id, NoteFinal noteFinalDetails) {
+        Optional<NoteFinal> noteFinalOpt = noteFinalRepo.findById(id);
+        if (noteFinalOpt.isPresent()) {
+            NoteFinal noteFinal = noteFinalOpt.get();
+            noteFinal.setNote(noteFinalDetails.getNote());
+            noteFinal.setCandidat(noteFinalDetails.getCandidat());
+            noteFinal.setMatiere(noteFinalDetails.getMatiere());
+            return noteFinalRepo.save(noteFinal);
+        }
+        return null;
+    }
+
+    public void delete(Long id) {
+        noteFinalRepo.deleteById(id);
+    }
+
+    public NoteFinal getNoteFinal(Long candidatId, Long matiereId) {
+        return noteFinalRepo.findByCandidatIdAndMatiereId(candidatId, matiereId);
+    }
+
+    public NoteFinal saveOrUpdateNoteFinal(NoteFinal noteFinal) {
+        NoteFinal existingNoteFinal = noteFinalRepo.findByCandidatIdAndMatiereId(
+            noteFinal.getCandidat().getId(), 
+            noteFinal.getMatiere().getId()
+        );
+        
+        if (existingNoteFinal != null) {
+            existingNoteFinal.setNote(noteFinal.getNote());
+            return noteFinalRepo.save(existingNoteFinal);
+        } else {
+            return noteFinalRepo.save(noteFinal);
+        }
+    }
 }
