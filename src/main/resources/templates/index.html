@@ -11,6 +11,10 @@
 <body>
     <div th:replace="~{fragments/navbar :: navbar}"></div>
     
+    <div class="header-title">
+        <h1>ETU3541</h1>
+    </div>
+    
     <div class="main-content">
 
         <div th:if="${error}" th:text="${error}"></div>

@@ -1,4 +1,19 @@
 /* Style général de la page d'accueil */
+
+/* Titre ETU3541 très grand */
+.header-title {
+    text-align: center;
+    padding: 30px 0 10px 0;
+}
+
+.header-title h1 {
+    font-size: 5rem;
+    color: #2c3e50;
+    margin: 0;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
 .main-content {
     max-width: 900px;
     margin: 7% auto;
