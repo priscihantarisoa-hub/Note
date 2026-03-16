@@ -36,22 +36,31 @@ public class NoteFinalServ {
         List<Note> notes = noteServ.getNotesByCandidatIdAndMatiereId(candidatId, matiereId);
         double sumDiff = noteServ.getSumDiffsNotes(notes);
 
-        // Ancienne logique : utiliser les operateurs (>, >=, <, <=)
+        // Nouvelle logique : trouver le parametre dont le seuil est le plus proche de sumDiff
+        Parametre closestParametre = null;
+        double minDistance = Double.MAX_VALUE;
+
         for (Parametre parametre : parametres) {
-            String operateur = parametre.getOperateur().getOperateur();
-            double seuil = parametre.getSeuilSumDiff();
+            // Calculer la distance entre sumDiff et le seuil
+            double distance = Math.abs(sumDiff - parametre.getSeuilSumDiff());
             
-            boolean matches = false;
-            switch (operateur) {
-                case ">": matches = sumDiff > seuil; break;
-                case ">=": matches = sumDiff >= seuil; break;
-                case "<": matches = sumDiff < seuil; break;
-                case "<=": matches = sumDiff <= seuil; break;
+            // Si la distance est plus petite, on prend ce parametre
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestParametre = parametre;
             }
-            
-            if (matches) {
-                return getNoteByResolution(parametre.getResolution(), notes);
+            // Si la distance est la meme, on prend celui avec la plus petite resolution
+            else if (distance == minDistance) {
+                // Comparer les resolutions (prendre le plus petit)
+                if (closestParametre != null && parametre.getResolution().getId() < closestParametre.getResolution().getId()) {
+                    closestParametre = parametre;
+                }
             }
+        }
+
+        // Si on a trouve un parametre closest, utiliser sa resolution
+        if (closestParametre != null) {
+            return getNoteByResolution(closestParametre.getResolution(), notes);
         }
         return 0;
     }
