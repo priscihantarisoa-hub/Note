@@ -4,6 +4,7 @@ import com.note.model.Demande;
 import com.note.model.Client;
 import com.note.service.DemandeServ;
 import com.note.service.ClientServ;
+import com.note.service.DemandeStatutServ;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -14,10 +15,12 @@ public class DemandeCtrl {
     
     private final DemandeServ demandeServ;
     private final ClientServ clientServ;
+    private final DemandeStatutServ demandeStatutServ;
     
-    public DemandeCtrl(DemandeServ demandeServ, ClientServ clientServ) {
+    public DemandeCtrl(DemandeServ demandeServ, ClientServ clientServ, DemandeStatutServ demandeStatutServ) {
         this.demandeServ = demandeServ;
         this.clientServ = clientServ;
+        this.demandeStatutServ = demandeStatutServ;
     }
     
     @GetMapping
@@ -35,7 +38,9 @@ public class DemandeCtrl {
     
     @PostMapping("/save")
     public String save(@ModelAttribute Demande demande) {
-        demandeServ.save(demande);
+        Demande savedDemande = demandeServ.save(demande);
+        // Ajouter automatiquement le statut initial "En attente"
+        demandeStatutServ.ajouterStatutInitial(savedDemande, "En attente");
         return "redirect:/demande";
     }
     

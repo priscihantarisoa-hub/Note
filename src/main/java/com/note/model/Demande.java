@@ -2,6 +2,7 @@ package com.note.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @Table(name = "demande")
@@ -23,6 +24,9 @@ public class Demande {
     
     @Column(name = "devis")
     private String devis;
+    
+    @OneToMany(mappedBy = "demande", cascade = CascadeType.ALL)
+    private List<DemandeStatut> statuts;
     
     public Demande() {
     }
