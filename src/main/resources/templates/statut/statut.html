@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Statuts des Demandes</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            color: #5d4037;
+            border-bottom: 3px solid #8d6e63;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th {
+            background: #8d6e63;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        tr:hover {
+            background: #efebe9;
+        }
+        .statut-en-attente {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .statut-acceptee {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .statut-refusee {
+            background: #ffebee;
+            color: #c62828;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .btn-back {
+            background: #a1887f;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 20px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Historique des Statuts</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>ID Demande</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="statut : ${statuts}">
+                    <td th:text="${statut.id}"></td>
+                    <td th:text="${statut.demande.id}"></td>
+                    <td>
+                        <span th:class="${statut.iStatut == 'En attente'} ? 'statut-en-attente' : 
+                                       (${statut.iStatut == 'Acceptée'} ? 'statut-acceptee' : 
+                                       (${statut.iStatut == 'Refusée'} ? 'statut-refusee' : ''))"
+                              th:text="${statut.iStatut}"></span>
+                    </td>
+                    <td th:text="${statut.date}"></td>
+                </tr>
+            </tbody>
+        </table>
+        <a href="/" class="btn-back">Retour</a>
+    </div>
+</body>
+</html>

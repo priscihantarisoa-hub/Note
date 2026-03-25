@@ -3,7 +3,7 @@
 
 <div th:fragment="navbar" class="navbar" th:classappend="${activePage} ? 'active-' + ${activePage} : ''">
     <div class="navbar-header">
-        <!-- <h1>ETU003519</h1> -->
+        <!-- <h1>ETU003541</h1> -->
         <h3>Gestion Notes</h3>
     </div>
     
@@ -22,7 +22,7 @@
 
         <li class="nav-item" th:classappend="${activePage == 'parametre'} ? 'active' : ''">
             <a th:href="@{/parametre}">
-                <span class="nav-text">Paramètre</span>
+                <span class="nav-text">Parametre</span>
             </a>
         </li>
 
@@ -40,12 +40,27 @@
         
         <li class="nav-item" th:classappend="${activePage == 'matiere'} ? 'active' : ''">
             <a th:href="@{/matiere}">
-                <span class="nav-text">Matière</span>
+                <span class="nav-text">Matiere</span>
             </a>
         </li>
-        
 
-        
+        <li class="nav-item" th:classappend="${activePage == 'client'} ? 'active' : ''">
+            <a th:href="@{/client}">
+                <span class="nav-text">Client</span>
+            </a>
+        </li>
+
+        <li class="nav-item" th:classappend="${activePage == 'demande'} ? 'active' : ''">
+            <a th:href="@{/demande}">
+                <span class="nav-text">Demande</span>
+            </a>
+        </li>
+
+        <li class="nav-item" th:classappend="${activePage == 'statut'} ? 'active' : ''">
+            <a th:href="@{/statut}">
+                <span class="nav-text">Statut</span>
+            </a>
+        </li>
 
     </ul>
     
