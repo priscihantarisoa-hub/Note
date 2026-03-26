@@ -30,4 +30,14 @@ public class DemandeServ {
     public void delete(Long id) {
         demandeRepo.deleteById(id);
     }
+    
+    // Rechercher par ID (pour autocomplete)
+    public List<Demande> searchById(String id) {
+        try {
+            Long demandeId = Long.parseLong(id);
+            return demandeRepo.findByIdExact(demandeId);
+        } catch (NumberFormatException e) {
+            return List.of();
+        }
+    }
 }

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulaire Devis</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            color: #5d4037;
+            border-bottom: 3px solid #8d6e63;
+            padding-bottom: 10px;
+        }
+        h3 {
+            color: #5d4037;
+            margin-top: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #5d4037;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .btn {
+            background: #8d6e63;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background: #6d4c41;
+        }
+        .btn-add {
+            background: #8d6e63;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .btn-add:hover {
+            background: #6d4c41;
+        }
+        .btn-delete {
+            background: #c62828;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .btn-delete:hover {
+            background: #b71c1c;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th {
+            background: #8d6e63;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+        td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+        .info-demande {
+            background: #efebe9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #8d6e63;
+        }
+        .info-demande p {
+            margin: 5px 0;
+            color: #5d4037;
+        }
+        .total-section {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 5px;
+            color: #2e7d32;
+        }
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+    <script>
+        // Variable globale pour le numéro de ligne
+        var ligneCount = 0;
+
+        // Rechercher une demande quand l'utilisateur quitte le champ (onblur)
+        function rechercherDemande() {
+            var id = document.getElementById('demandeSearch').value;
+            var infoDiv = document.getElementById('infoDemande');
+            var selectedIdInput = document.getElementById('selectedDemandeId');
+            
+            if (!id) {
+                infoDiv.style.display = 'none';
+                selectedIdInput.value = '';
+                return;
+            }
+            
+            // Appel AJAX pour rechercher par ID
+            fetch('/devis/api/demande/search?q=' + encodeURIComponent(id))
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        // Demande trouvée
+                        var d = data[0];
+                        selectedIdInput.value = d.id;
+                        infoDiv.innerHTML = '<p><strong>Référence:</strong> Demande #' + d.id + 
+                                           '</p><p><strong>Lieu:</strong> ' + d.lieu + 
+                                           '</p><p><strong>Date:</strong> ' + d.date + '</p>' +
+                                           '<p style="color:green;">✓ Demande trouvée</p>';
+                        infoDiv.style.display = 'block';
+                    } else {
+                        // Demande non trouvée
+                        infoDiv.innerHTML = '<p style="color:red;">✗ Demande #' + id + ' n\'existe pas</p>';
+                        infoDiv.style.display = 'block';
+                        selectedIdInput.value = '';
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    infoDiv.style.display = 'none';
+                });
+        }
+
+        // Ajouter une ligne de détail
+        function ajouterLigne() {
+            var tbody = document.getElementById('detailsBody');
+            var tr = document.createElement('tr');
+            
+            tr.innerHTML = `
+                <td><input type="text" name="details[${ligneCount}].libelle" placeholder="Libellé"></td>
+                <td><input type="number" step="0.01" name="details[${ligneCount}].prixUnitaire" placeholder="Prix" oninput="calculerMontant(this)"></td>
+                <td><input type="number" name="details[${ligneCount}].quantite" placeholder="Qté" oninput="calculerMontant(this)"></td>
+                <td><input type="number" step="0.01" name="details[${ligneCount}].montant" placeholder="Montant" readonly></td>
+                <td><button type="button" class="btn-delete" onclick="supprimerLigne(this)">X</button></td>
+            `;
+            
+            tbody.appendChild(tr);
+            ligneCount++;
+        }
+
+        // Calculer le montant (prix * quantité)
+        function calculerMontant(input) {
+            var row = input.closest('tr');
+            var prix = parseFloat(row.querySelector('input[name$=".prixUnitaire"]').value) || 0;
+            var qte = parseFloat(row.querySelector('input[name$=".quantite"]').value) || 0;
+            var montant = prix * qte;
+            row.querySelector('input[name$=".montant"]').value = montant.toFixed(2);
+            calculerTotal();
+        }
+
+        // Calculer le total
+        function calculerTotal() {
+            var montants = document.querySelectorAll('input[name$=".montant"]');
+            var total = 0;
+            montants.forEach(function(input) {
+                total += parseFloat(input.value) || 0;
+            });
+            document.getElementById('montantTotal').value = total.toFixed(2);
+            document.getElementById('totalValue').textContent = total.toFixed(2);
+        }
+
+        // Supprimer une ligne
+        function supprimerLigne(btn) {
+            var row = btn.closest('tr');
+            row.remove();
+            calculerTotal();
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>Nouveau Devis</h1>
+        
+        <form th:action="@{/devis/save}" th:object="${devis}" method="post">
+            <!-- Recherche demande par ID -->
+            <div class="form-group">
+                <label>Référence Demande (ID)</label>
+                <input type="text" id="demandeSearch" placeholder="Tapez l'ID de la demande..." onblur="rechercherDemande()">
+                <input type="hidden" id="selectedDemandeId" name="demandeId" value="">
+            </div>
+            
+            <!-- Info demande affichée après recherche -->
+            <div id="infoDemande" class="info-demande" style="display: none;"></div>
+            
+            <!-- Type devis -->
+            <div class="form-group">
+                <label>Type de Devis</label>
+                <select name="typeDevisId">
+                    <option value="">-- Sélectionner le type --</option>
+                    <option th:each="t : ${typeDevis}" 
+                            th:value="${t.id}" 
+                            th:text="${t.libelle}">
+                    </option>
+                </select>
+            </div>
+            
+            <!-- Date -->
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" th:field="*{date}" name="date">
+            </div>
+            
+            <!-- Détails du devis -->
+            <h3>Détails du Devis</h3>
+            <button type="button" class="btn-add" onclick="ajouterLigne()">+ Ajouter une ligne</button>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Libellé</th>
+                        <th>Prix Unitaire</th>
+                        <th>Quantité</th>
+                        <th>Montant</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="detailsBody">
+                    <!-- Les lignes seront ajoutées ici -->
+                </tbody>
+            </table>
+            
+            <!-- Total -->
+            <div class="total-section">
+                Total: <span id="totalValue">0.00</span> Ar
+                <input type="hidden" id="montantTotal" name="montantTotal" value="0">
+            </div>
+            
+            <!-- Boutons -->
+            <div class="actions">
+                <button type="submit" class="btn">Enregistrer</button>
+                <a href="/devis" style="padding:12px 24px;color:#8d6e63;">Annuler</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

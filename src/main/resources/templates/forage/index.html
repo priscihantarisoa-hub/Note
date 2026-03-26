@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Forage - Accueil</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" href="/css/note.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            color: #5d4037;
+            border-bottom: 3px solid #8d6e63;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #5d4037;
+        }
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .module-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+            border: 2px solid #8d6e63;
+        }
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(141, 110, 99, 0.3);
+        }
+        .module-card h3 {
+            color: #5d4037;
+            margin-bottom: 10px;
+        }
+        .module-card p {
+            color: #6d4c41;
+            font-size: 14px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            background: #5d4037;
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .btn:hover {
+            background: #4e342e;
+        }
+        .about-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 2px solid #8d6e63;
+        }
+        .about-section h3 {
+            color: #5d4037;
+            border-bottom: 3px solid #8d6e63;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .sprints-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #efebe9;
+            border-radius: 5px;
+            border-left: 4px solid #8d6e63;
+        }
+        .sprints-info ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sprints-info li {
+            padding: 8px 0;
+            color: #5d4037;
+        }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    
+    <div class="container">
+        <h1>Gestion Forage</h1>
+        
+        <div class="welcome-section">
+            <h2>Bienvenue dans le module Forage</h2>
+            <p>Gérez vos demandes, clients, devis et statuts efficacement</p>
+        </div>
+        
+        <div class="modules-grid">
+            <div class="module-card">
+                <h3>Demandes</h3>
+                <p>Gérer les demandes de forage</p>
+                <a th:href="@{/demande}" class="btn">Accéder</a>
+            </div>
+            
+            <div class="module-card">
+                <h3>Clients</h3>
+                <p>Gérer les clients</p>
+                <a th:href="@{/client}" class="btn">Accéder</a>
+            </div>
+            
+            <div class="module-card">
+                <h3>Devis</h3>
+                <p>Gérer les devis</p>
+                <a th:href="@{/devis}" class="btn">Accéder</a>
+            </div>
+            
+            <div class="module-card">
+                <h3>Statuts</h3>
+                <p>Suivre les statuts des demandes</p>
+                <a th:href="@{/statut}" class="btn">Accéder</a>
+            </div>
+        </div>
+        
+    </div>
+
+</body>
+
+</html>

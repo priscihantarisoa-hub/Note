@@ -69,6 +69,18 @@
             margin-top: 20px;
             display: inline-block;
         }
+        .statut-devis {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .statut-etude {
+            background: #fff8e1;
+            color: #f57f17;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
     </style>
 </head>
 <body>
@@ -88,16 +100,15 @@
                     <td th:text="${statut.id}"></td>
                     <td th:text="${statut.demande.id}"></td>
                     <td>
-                        <span th:class="${statut.iStatut == 'En attente'} ? 'statut-en-attente' : 
-                                       (${statut.iStatut == 'Acceptée'} ? 'statut-acceptee' : 
-                                       (${statut.iStatut == 'Refusée'} ? 'statut-refusee' : ''))"
+                        <span th:class="${statut.iStatut == 'Devis'} ? 'statut-devis' : 
+                                       (${statut.iStatut == 'Etude'} ? 'statut-etude' : '')"
                               th:text="${statut.iStatut}"></span>
                     </td>
                     <td th:text="${statut.date}"></td>
                 </tr>
             </tbody>
         </table>
-        <a href="/" class="btn-back">Retour</a>
+        <a href="/forage" class="btn-back">Retour</a>
     </div>
 </body>
 </html>
